@@ -13,8 +13,8 @@
             .hash = "uucode-0.2.0-ZZjBPm6FVgBcY-79AHV8ckQj86z0JwOyVyj89VeZrEiv",
         },
         .tracy = .{
-            .url = "git+https://codeberg.org/freemaker/tracy_zig?ref=simplify_options#50f8c0d4deb62315c9097195a66611bf6b54558f",
-            .hash = "tracy-1.0.0+0.13.1-R7l8BQtUAQCWRuvc4GLQM8xrIzuKqEKF17h7MP-dcj2i",
+            .url = "git+https://codeberg.org/freemaker/tracy_zig?ref=simplify_options#aa9fcd304b3e7847c471aee6b4e3027ccf6a6dc8",
+            .hash = "tracy-1.0.0+0.13.1-R7l8BUxUAQDUjNf7i0_C7siqatNTstKAQz8NpUmGN06x",
         },
     },
     .paths = .{

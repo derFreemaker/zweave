@@ -245,16 +245,51 @@ pub const ScreenDiffIterator = struct {
         };
     }
 
+    pub const CellDiff = struct {
+        idx: Cell.Index,
+        cell: *const Cell,
+    };
+
     pub fn next(self: *ScreenDiffIterator) ?CellDiff {
         while (self.idx.value() < self.end.value()) {
             if (std.simd.suggestVectorLength([@sizeOf(Cell)]u8)) |length| {
                 if (self.idx.value() + length < self.end.value()) {
-                    const first_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*[@sizeOf(Cell) * length]u8, @ptrCast(self.first.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
-                    const second_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*[@sizeOf(Cell) * length]u8, @ptrCast(self.second.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
-
+                    const first_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*const [@sizeOf(Cell) * length]u8, @ptrCast(self.first.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
+                    const second_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*const [@sizeOf(Cell) * length]u8, @ptrCast(self.second.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
                     const cells_are_same: bool = @reduce(.And, first_vec == second_vec);
 
-                    if (cells_are_same) {
+                    // we have to check for any style change since the following cells might depend on them
+                    const styling_mask_vec: @Vector(@sizeOf(Cell) * length, u8) = comptime blk: {
+                        var mask: [@sizeOf(Cell)]u8 = @splat(0);
+
+                        {
+                            const styling_size = @sizeOf(@FieldType(Cell, "styling"));
+                            const styling_offset = @offsetOf(Cell, "styling");
+                            const offset: *[styling_size]u8 = mask[styling_offset..][0..styling_size];
+                            offset.* = @splat(0xFF);
+                        }
+
+                        const masks: [length][@sizeOf(Cell)]u8 = @splat(mask);
+                        break :blk @as(*const [@sizeOf(Cell) * length]u8, @ptrCast(&masks)).*;
+                    };
+                    const styling_vec: @Vector(@sizeOf(Cell) * length, u8) = blk: {
+                        var mask: [@sizeOf(Cell)]u8 = @splat(0);
+
+                        {
+                            const styling_size = @sizeOf(@FieldType(Cell, "styling"));
+                            const styling_offset = @offsetOf(Cell, "styling");
+                            const offset: *[styling_size]u8 = mask[styling_offset..][0..styling_size];
+                            const cell_styling_offset: *ScreenStore.StylingHandle = @ptrCast(@alignCast(offset));
+                            cell_styling_offset.* = self.current_styling;
+                        }
+
+                        const masks: [length][@sizeOf(Cell)]u8 = @splat(mask);
+                        break :blk @as(*const [@sizeOf(Cell) * length]u8, @ptrCast(&masks)).*;
+                    };
+                    const first_styling_vec = first_vec & styling_mask_vec;
+                    const styling_same = @reduce(.And, first_styling_vec == styling_vec);
+
+                    if (cells_are_same and styling_same) {
                         self.idx.inc(length);
                         continue;
                     }
@@ -265,8 +300,9 @@ pub const ScreenDiffIterator = struct {
 
             const first = &self.first.buf[self.idx.value()];
             const second = &self.second.buf[self.idx.value()];
+            // we have to check for any style change since the following cells might depend on them
             if (first.eql(self.first, second, self.second) and
-                self.current_styling.eql(second.styling)) // we have to check for any style change since the following cells might depend on them
+                self.current_styling.eql(second.styling))
             {
                 continue;
             }
@@ -280,9 +316,4 @@ pub const ScreenDiffIterator = struct {
 
         return null;
     }
-
-    pub const CellDiff = struct {
-        idx: Cell.Index,
-        cell: *const Cell,
-    };
 };

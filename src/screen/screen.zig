@@ -16,8 +16,6 @@ const View = @import("view.zig");
 
 const Screen = @This();
 
-pub const StrIndex = IndexT([]const u8, u32);
-
 allocator: std.mem.Allocator,
 
 store: *ScreenStore,
@@ -25,8 +23,8 @@ store: *ScreenStore,
 buf: []align(32) Cell,
 
 str_arena: std.heap.ArenaAllocator,
-strs: std.ArrayList([]u8),
 
+strs: std.ArrayList(ScreenStore.StrHandle),
 styles: std.ArrayList(ScreenStore.StylingHandle),
 
 size: ScreenVec,
@@ -49,7 +47,7 @@ pub fn init(allocator: std.mem.Allocator, store: *ScreenStore, size: ScreenVec, 
     @memset(buf, Cell{});
 
     const str_arena = std.heap.ArenaAllocator.init(allocator);
-    var strs = try std.ArrayList([]u8).initCapacity(allocator, 32);
+    var strs = try std.ArrayList(ScreenStore.StrHandle).initCapacity(allocator, 32);
     errdefer strs.deinit(allocator);
 
     var styles = try std.ArrayList(ScreenStore.StylingHandle).initCapacity(allocator, 64);
@@ -77,6 +75,8 @@ pub fn init(allocator: std.mem.Allocator, store: *ScreenStore, size: ScreenVec, 
 }
 
 pub fn deinit(self: *Screen) void {
+    self.clear();
+
     self.allocator.free(self.buf);
 
     self.str_arena.deinit();
@@ -127,6 +127,9 @@ pub fn clear(self: *Screen) void {
         @memset(buf, Cell{});
     }
 
+    for (self.strs.items) |str_handle| {
+        self.store.removeStr(str_handle);
+    }
     self.strs.clearRetainingCapacity();
     _ = self.str_arena.reset(.{ .retain_with_limit = 1024 * 1024 });
 
@@ -169,23 +172,27 @@ pub inline fn getCellIndex(self: *const Screen, row: u16, col: u16) Cell.Index {
     return Cell.Index.from(cell_idx);
 }
 
-pub fn addStr(self: *Screen, str: []const u8) std.mem.Allocator.Error!StrIndex {
-    const idx = StrIndex.from(@intCast(self.strs.items.len));
+/// only lives for the current frame
+pub fn addStr(self: *Screen, str: []const u8) std.mem.Allocator.Error!ScreenStore.StrHandle {
+    // @TODO: dedupe string (unique custom hash? / HashMap?)
 
-    const str_local: *[]u8 = try self.strs.addOne(self.allocator);
-    str_local.* = try self.str_arena.allocator().dupe(u8, str);
+    const clone = try self.str_arena.allocator().dupe(u8, str);
+    errdefer self.str_arena.allocator().free(clone);
 
-    return idx;
+    const handle = try self.store.addStr(clone);
+    errdefer self.store.removeStr(handle);
+
+    try self.strs.append(self.allocator, handle);
+    errdefer _ = self.strs.pop();
+
+    return handle;
 }
 
-pub inline fn getStr(self: *const Screen, idx: StrIndex) []const u8 {
-    std.debug.assert(idx != .invalid);
-    std.debug.assert(idx.value() < self.strs.items.len);
-
-    return self.strs.items[idx.value()];
+pub inline fn getStr(self: *const Screen, handle: ScreenStore.StrHandle) *[]const u8 {
+    return self.store.getStr(handle);
 }
 
-/// Get's cleanup after the next frame, if not the same styling was already stored.
+/// only lives for the current frame
 pub fn addFrameStyling(self: *Screen, styling: Styling) std.mem.Allocator.Error!ScreenStore.StylingHandle {
     // @TODO: dedupe styling (unique custom hash? / HashMap?)
 
@@ -193,6 +200,7 @@ pub fn addFrameStyling(self: *Screen, styling: Styling) std.mem.Allocator.Error!
     errdefer self.store.removeStyling(handle);
 
     try self.styles.append(self.allocator, handle);
+    errdefer _ = self.styles.pop();
 
     return handle;
 }

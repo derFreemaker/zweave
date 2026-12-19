@@ -142,23 +142,34 @@ pub fn adjustAndDraw(self: *const ScrollView, view: ScreenView, total_size: Scre
 fn getVerticalScrollbarPart(n: f32) []const u8 {
     std.debug.assert(0 <= n and n <= 1);
 
-    if (n > 0.875) {
-        return BlockElements.FullBlock;
-    } else if (n > 0.750) {
-        return BlockElements.Lower_7_8_Block;
-    } else if (n > 0.625) {
-        return BlockElements.Lower_6_8_Block;
-    } else if (n > 0.500) {
-        return BlockElements.Lower_5_8_Block;
-    } else if (n > 0.375) {
-        return BlockElements.Lower_4_8_Block;
-    } else if (n > 0.250) {
-        return BlockElements.Lower_3_8_Block;
-    } else if (n > 0.125) {
-        return BlockElements.Lower_2_8_Block;
-    } else if (n > 0) {
-        return BlockElements.Lower_1_8_Block;
-    }
+    return switch (n) {
+        0.876...1 => BlockElements.FullBlock,
+        0.751...0.875 => BlockElements.Lower_7_8_Block,
+        0.626...0.750 => BlockElements.Lower_6_8_Block,
+        0.501...0.625 => BlockElements.Lower_5_8_Block,
+        0.376...0.500 => BlockElements.Lower_4_8_Block,
+        0.251...0.375 => BlockElements.Lower_3_8_Block,
+        0.126...0.250 => BlockElements.Lower_2_8_Block,
+        0...0.125 => BlockElements.Lower_1_8_Block,
+    };
 
-    unreachable;
+    //     if (n > 0.875) {
+    //         return BlockElements.FullBlock;
+    //     } else if (n > 0.750) {
+    //         return BlockElements.Lower_7_8_Block;
+    //     } else if (n > 0.625) {
+    //         return BlockElements.Lower_6_8_Block;
+    //     } else if (n > 0.500) {
+    //         return BlockElements.Lower_5_8_Block;
+    //     } else if (n > 0.375) {
+    //         return BlockElements.Lower_4_8_Block;
+    //     } else if (n > 0.250) {
+    //         return BlockElements.Lower_3_8_Block;
+    //     } else if (n > 0.125) {
+    //         return BlockElements.Lower_2_8_Block;
+    //     } else if (n > 0) {
+    //         return BlockElements.Lower_1_8_Block;
+    //     }
+    //
+    //     unreachable;
 }

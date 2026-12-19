@@ -398,8 +398,8 @@ pub fn write(self: *const View, row: u16, col: u16, content: []const u8, opts: W
                     }
                 }
 
-                const idx = try screen.addStr(str);
-                cell_content = .{ .frame_long = idx };
+                const handle = try screen.addStr(str);
+                cell_content = .{ .shared = handle };
             },
         }
 
@@ -474,14 +474,6 @@ pub fn projectView(self: *const View, other_view: *const View, row: u16, col: u1
                     if (!seen_complete_cell) {
                         cell.content = .empty;
                     }
-                },
-                .frame_long => {
-                    seen_complete_cell = true;
-
-                    const other_long_idx = other_buf[i].content.frame_long;
-
-                    const self_long_idx = try screen.addStr(other_screen.getStr(other_long_idx));
-                    cell.content = .{ .frame_long = self_long_idx };
                 },
                 else => {
                     seen_complete_cell = true;

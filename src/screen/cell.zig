@@ -44,19 +44,13 @@ pub fn eql(self: *const Cell, screen: *const Screen, other: *const Cell, other_s
         .short => {
             return std.mem.eql(u8, self.content.readShort(), other.content.readShort());
         },
-        .frame_long => {
-            const self_content = screen.getStr(self.content.frame_long);
-            const other_content = other_screen.getStr(other.content.frame_long);
-
-            return std.mem.eql(u8, self_content, other_content);
-        },
-        .shared_long => {
+        .shared => {
             if (screen.store == other_screen.store) {
-                return self.content.shared_long.eql(other.content.shared_long);
+                return self.content.shared.eql(other.content.shared);
             }
 
-            const self_content = screen.store.getStr(self.content.shared_long).*;
-            const other_content = other_screen.store.getStr(other.content.shared_long).*;
+            const self_content = screen.store.getStr(self.content.shared).*;
+            const other_content = other_screen.store.getStr(other.content.shared).*;
             return std.mem.eql(u8, self_content, other_content);
         },
     }
@@ -69,9 +63,7 @@ pub const Content = union(enum) {
     char: u8,
     /// null terminated if not fully used
     short: [CONTENT_SHORT_STR_MAX_LENGTH]u8,
-    /// lives only during one frame
-    frame_long: Screen.StrIndex,
-    shared_long: ScreenStore.StrHandle,
+    shared: ScreenStore.StrHandle,
     skipped: void,
 
     pub inline fn readShort(self: *const Content) []const u8 {
@@ -85,8 +77,7 @@ pub const Content = union(enum) {
             .empty => break :blk 1,
             .char => break :blk 1,
             .short => break :blk screen.strWidth(self.readShort()),
-            .frame_long => |index| break :blk screen.strWidth(screen.strs.items[index.value()]),
-            .shared_long => |handle| {
+            .shared => |handle| {
                 const str = screen.store.getStr(handle).*;
                 break :blk screen.strWidth(str);
             },

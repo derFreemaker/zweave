@@ -179,11 +179,7 @@ noinline fn renderDiff(old_screen: *const Screen, new_screen: *const Screen, sto
             .short => {
                 try writer.writeAll(cell.content.readShort());
             },
-            .frame_long => |idx| {
-                const str = new_screen.getStr(idx);
-                try writer.writeAll(str);
-            },
-            .shared_long => |handle| {
+            .shared => |handle| {
                 const str = store.getStr(handle).*;
                 try writer.writeAll(str);
             },
@@ -361,11 +357,7 @@ fn renderScreen(screen: *const Screen, store: *const ScreenStore, writer: *std.I
             .short => {
                 try writer.writeAll(cell.content.readShort());
             },
-            .frame_long => |idx| {
-                const str = screen.getStr(idx);
-                try writer.writeAll(str);
-            },
-            .shared_long => |handle| {
+            .shared => |handle| {
                 const str = store.getStr(handle).*;
                 try writer.writeAll(str);
             },

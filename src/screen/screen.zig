@@ -120,7 +120,7 @@ pub fn clear(self: *Screen) void {
 
     // we only clear what we need to
     const buf = self.buf[0..self.len()];
-    if (comptime builtin.mode == .ReleaseFast and builtin.cpu.arch.isX86() and builtin.cpu.has(.x86, .avx2)) {
+    if (comptime builtin.mode == .fast and builtin.cpu.arch.isX86() and builtin.cpu.has(.x86, .avx2)) {
         const mem = @import("../common/mem.zig");
         mem.zeroBuffer(std.mem.sliceAsBytes(buf));
     } else {
@@ -239,22 +239,19 @@ pub const ScreenDiffIterator = struct {
 
     pub fn next(self: *ScreenDiffIterator) ?CellDiff {
         while (self.idx.value() < self.end.value()) {
-            //             if (std.simd.suggestVectorLength([@sizeOf(Cell)]u8)) |length| {
-            //                 if (self.idx.value() + length < self.end.value()) {
-            //                     const first_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*[@sizeOf(Cell) * length]u8, @ptrCast(self.first.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
-            //                     const second_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*[@sizeOf(Cell) * length]u8, @ptrCast(self.second.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
-            //
-            //                     const cells_are_same: bool = @reduce(.Or, first_vec == second_vec);
-            //
-            //                     if (cells_are_same) {
-            //                         self.idx.inc(length);
-            //                         // tracy.message(.{ .text = "not cells_different" });
-            //                         continue;
-            //                     } else {
-            //                         // tracy.message(.{ .text = "cells_different" });
-            //                     }
-            //                 }
-            //             }
+            if (std.simd.suggestVectorLength([@sizeOf(Cell)]u8)) |length| {
+                if (self.idx.value() + length < self.end.value()) {
+                    const first_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*[@sizeOf(Cell) * length]u8, @ptrCast(self.first.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
+                    const second_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*[@sizeOf(Cell) * length]u8, @ptrCast(self.second.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
+
+                    const cells_are_same: bool = @reduce(.And, first_vec == second_vec);
+
+                    if (cells_are_same) {
+                        self.idx.inc(length);
+                        continue;
+                    }
+                }
+            }
 
             defer self.idx.inc(1);
 

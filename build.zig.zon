@@ -2,19 +2,19 @@
     .name = .zweave,
     .version = "0.1.0",
     .fingerprint = 0x51d95e5a517bdd1c, // Changing this has security and trust implications.
-    .minimum_zig_version = "0.15.2",
+    .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .zttio = .{
-            .url = "git+https://github.com/derFreemaker/zttio#b3e86a70759afaf44df7a38fdbab6014ae497168",
-            .hash = "zttio-0.4.0-e5eFcGShAwDEEsfBUcqp4dKwq4MDXhlozcpC-oVOF9-6",
+            .url = "git+https://github.com/derFreemaker/zttio?ref=dev#d7680e7e27055ead2a7474071b990620da4f3328",
+            .hash = "zttio-0.5.0-e5eFcFjuCQAx0MgiTPnI1ELY4LpAwjuUb6z5R39IGr4t",
         },
         .uucode = .{
-            .url = "git+https://github.com/jacobsandlund/uucode#2826a37a4562284fdacd8fa029d49509cc9bffcd",
-            .hash = "uucode-0.2.0-ZZjBPlK5VADj7fdoq7G8LIHzD5o6FSkcBXXrRWr4jnrA",
+            .url = "git+https://github.com/jacobsandlund/uucode#1fb73433bba5d93366c57f23ff2e9d7939746500",
+            .hash = "uucode-0.2.0-ZZjBPm6FVgBcY-79AHV8ckQj86z0JwOyVyj89VeZrEiv",
         },
         .tracy = .{
-            .url = "git+https://codeberg.org/Freemaker/tracy_zig?ref=simplify_options#add904ad62276ddc36eafb6552db114e95106269",
-            .hash = "tracy-1.0.0+0.13.1-R7l8BQ5TAQDIfWXlCRS2I5S0Pd0dGx8N3CouZ1lPUX-a",
+            .url = "git+https://codeberg.org/freemaker/tracy_zig?ref=simplify_options#50f8c0d4deb62315c9097195a66611bf6b54558f",
+            .hash = "tracy-1.0.0+0.13.1-R7l8BQtUAQCWRuvc4GLQM8xrIzuKqEKF17h7MP-dcj2i",
         },
     },
     .paths = .{

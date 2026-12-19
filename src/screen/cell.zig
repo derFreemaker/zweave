@@ -14,7 +14,7 @@ pub const Index = IndexT(Cell, u32);
 const Cell = @This();
 
 comptime {
-    if (builtin.mode == .Debug or builtin.mode == .ReleaseSafe) {
+    if (builtin.mode == .debug or builtin.mode == .safe) {
         std.debug.assert(@sizeOf(Cell) == 32);
     } else {
         std.debug.assert(@sizeOf(Cell) == 16);
@@ -121,7 +121,7 @@ pub const Content = union(enum) {
 };
 
 comptime {
-    if (builtin.mode == .Debug or builtin.mode == .ReleaseSafe) {
+    if (builtin.mode == .debug or builtin.mode == .safe) {
         std.debug.assert(@sizeOf(Content) == 16);
     } else {
         std.debug.assert(@sizeOf(Content) == 8);

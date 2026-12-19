@@ -95,7 +95,8 @@ pub fn render(self: *Renderer, screen_store: *const ScreenStore, writer: *std.Io
     self.prev = next;
 }
 
-fn renderDiff(old_screen: *const Screen, new_screen: *const Screen, store: *const ScreenStore, writer: *std.Io.Writer) RenderError!void {
+// TODO: remove no inline
+noinline fn renderDiff(old_screen: *const Screen, new_screen: *const Screen, store: *const ScreenStore, writer: *std.Io.Writer) RenderError!void {
     std.debug.assert(old_screen.size.eql(new_screen.size));
 
     const trace_zone = tracy.Zone.begin(.{

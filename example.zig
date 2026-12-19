@@ -65,13 +65,10 @@ const Block = struct {
 };
 
 pub fn main(init: std.process.Init) !u8 {
-    var gpa: std.heap.DebugAllocator(if (builtin.mode != .Debug) .{} else .{
-        .retain_metadata = true,
-        .never_unmap = true,
-        .stack_trace_frames = 20,
-    }) = .init;
-    defer if (gpa.deinit() == .leak) @panic("memory leaks");
-    const allocator = gpa.allocator();
+    if (comptime builtin.os.tag != .windows) zttio.SigwinchHandling.setSignalHandler();
+    defer if (comptime builtin.os.tag != .windows) zttio.SigwinchHandling.resetSignalHandler();
+
+    const allocator = init.gpa;
 
     var trace_event_allocator = tracy.Allocator{
         .pool_name = "[terminal]: event_allocator",
@@ -86,6 +83,18 @@ pub fn main(init: std.process.Init) !u8 {
     defer allocator.free(stdout_buf);
 
     var adapter = try zttio.Adapters.NativeAdapter.init(init.io, .stdin(), stdin_buf, .stdout(), stdout_buf);
+    if (comptime builtin.os.tag != .windows) try zttio.SigwinchHandling.notifyWinsize(adapter.getSigWinchHook());
+    defer if (comptime builtin.os.tag != .windows) zttio.SigwinchHandling.removeNotifyWinsize(&adapter);
+
+    // var reader = std.Io.File.stdin().readerStreaming(init.io, stdin_buf);
+    // var writer = std.Io.File.stdout().writerStreaming(init.io, stdout_buf);
+    // var adapter = zttio.Adapters.PipeAdater.init(&reader.interface, &writer.interface, .{
+    //     .cols = 80,
+    //     .rows = 40,
+    //     .x_pixel = 0,
+    //     .y_pixel = 0,
+    // });
+
     var tty = try zttio.Tty.init(
         allocator,
         event_allocator,
@@ -108,7 +117,8 @@ pub fn main(init: std.process.Init) !u8 {
     var engine = try zweave.Engine.init(allocator, tty.writer, tty.caps.unicode_width_method, screen_size);
     defer engine.deinit();
 
-    try tty.enableAndResetAlternativeScreen();
+    try tty.enableAlternativeScreen();
+    try tty.resetScreen();
     defer tty.disableAlternativeScreen() catch {};
     try tty.hideCursor();
     try tty.flush();
@@ -174,6 +184,9 @@ pub fn main(init: std.process.Init) !u8 {
 
     // engine.tree.addChildren(engine.root, &.{ screen_handle, frame_handle, block_handle, frame_handle_2 });
     engine.tree.addChildren(engine.root, &.{block_handle});
+
+    try engine.renderNextFrame(init.io);
+    try engine.renderNextFrame(init.io);
 
     while (true) {
         var event = try tty.nextEvent();

@@ -3,7 +3,7 @@ const builtin = @import("builtin");
 
 const Indexes = @import("index.zig");
 
-const buildingSafe = builtin.mode == .Debug or builtin.mode == .ReleaseSafe;
+const buildingSafe = builtin.mode == .debug or builtin.mode == .safe;
 
 /// `0` is used for representing an invalid handle.
 /// It's recomended to allocate a stub for the invalid handle.
@@ -75,7 +75,7 @@ pub fn HandleStoreT(comptime ParentT: type, comptime T: type) type {
             if (self.free_handles.pop()) |handle_index| {
                 return Handle{
                     .index = .from(handle_index),
-                    .generation = if (comptime buildingSafe) self.handles.items[handle_index] else void{},
+                    .generation = if (comptime buildingSafe) self.handles.items[handle_index] else {},
                 };
             }
 
@@ -95,7 +95,7 @@ pub fn HandleStoreT(comptime ParentT: type, comptime T: type) type {
 
                 return Handle{
                     .index = .from(idx),
-                    .generation = void{},
+                    .generation = {},
                 };
             }
         }
@@ -126,7 +126,7 @@ pub fn HandleT(comptime ParentT: type, comptime T: type) type {
 
         pub const invalid = Self{
             .index = .invalid,
-            .generation = if (buildingSafe) 0 else void{},
+            .generation = if (buildingSafe) 0 else {},
         };
 
         pub inline fn isInvalid(self: Self) bool {

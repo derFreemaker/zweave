@@ -72,7 +72,4 @@ pub fn build(b: *std.Build) void {
     const example_cmd = b.addRunArtifact(example);
     example_run.dependOn(&example_cmd.step);
     example_cmd.step.dependOn(&example.step);
-    if (b.args) |args| {
-        example_cmd.addArgs(args);
-    }
 }

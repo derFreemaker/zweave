@@ -239,6 +239,23 @@ pub const ScreenDiffIterator = struct {
 
     pub fn next(self: *ScreenDiffIterator) ?CellDiff {
         while (self.idx.value() < self.end.value()) {
+            //             if (std.simd.suggestVectorLength([@sizeOf(Cell)]u8)) |length| {
+            //                 if (self.idx.value() + length < self.end.value()) {
+            //                     const first_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*[@sizeOf(Cell) * length]u8, @ptrCast(self.first.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
+            //                     const second_vec: @Vector(@sizeOf(Cell) * length, u8) = @as(*[@sizeOf(Cell) * length]u8, @ptrCast(self.second.buf[self.idx.value() .. self.idx.value() + length].ptr)).*;
+            //
+            //                     const cells_are_same: bool = @reduce(.Or, first_vec == second_vec);
+            //
+            //                     if (cells_are_same) {
+            //                         self.idx.inc(length);
+            //                         // tracy.message(.{ .text = "not cells_different" });
+            //                         continue;
+            //                     } else {
+            //                         // tracy.message(.{ .text = "cells_different" });
+            //                     }
+            //                 }
+            //             }
+
             defer self.idx.inc(1);
 
             const first = &self.first.buf[self.idx.value()];

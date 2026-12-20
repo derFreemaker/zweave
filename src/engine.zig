@@ -18,6 +18,9 @@ const Container = @import("widgets/container.zig");
 
 const Engine = @This();
 
+tracy_tree_allocator: tracy.Allocator,
+tracy_render_allocator: tracy.Allocator,
+
 allocator: std.mem.Allocator,
 tree_allocator: CountingAllocator,
 render_allocator: CountingAllocator,
@@ -47,8 +50,16 @@ pub fn init(allocator: std.mem.Allocator, writer: *std.Io.Writer, width_method: 
     errdefer allocator.destroy(ptr);
 
     ptr.allocator = allocator;
-    ptr.tree_allocator = CountingAllocator.init(allocator);
-    ptr.render_allocator = CountingAllocator.init(allocator);
+    ptr.tracy_tree_allocator = tracy.Allocator{
+        .pool_name = "tree",
+        .parent = allocator,
+    };
+    ptr.tree_allocator = CountingAllocator.init(ptr.tracy_tree_allocator.allocator());
+    ptr.tracy_render_allocator = tracy.Allocator{
+        .pool_name = "render",
+        .parent = allocator,
+    };
+    ptr.render_allocator = CountingAllocator.init(ptr.tracy_render_allocator.allocator());
     ptr.arena = std.heap.ArenaAllocator.init(allocator);
 
     ptr.writer = writer;
@@ -264,7 +275,7 @@ fn writeStats(self: *const Engine) std.Io.Writer.Error!void {
     try writer.print("Screen: {d}x{d} -> {d}c cap: {d}c\n", .{
         screen.size.x,
         screen.size.y,
-        @as(u32, screen.size.x * screen.size.y),
+        @as(u32, screen.size.x) * @as(u32, screen.size.y),
         screen.buf.len,
     });
 

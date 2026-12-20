@@ -5,7 +5,7 @@ const tracy = @import("tracy");
 const zttio = @import("zttio");
 
 const LineIterator = @import("../common/line_iterator.zig");
-const Cell = @import("cell.zig");
+const Cell = @import("cell.zig").Cell;
 const Screen = @import("screen.zig");
 const ScreenStore = @import("screen_store.zig");
 const ScreenVec = @import("screen_vec.zig");
@@ -58,7 +58,7 @@ pub fn calculatePosInViewableArea(self: *const View, pos: ScreenVec) ?ScreenVec 
 /// `cell_idx` is the cell which is going to be overriden.
 fn correctCellsFront(self: *const View, comptime inlined_loops: comptime_int, cell_idx: Cell.Index) void {
     if (cell_idx.value() <= 0 or
-        self.screen.buf[cell_idx.value()].content != .skipped)
+        self.screen.buf[cell_idx.value()].content.kind() != .skipped)
     {
         return;
     }
@@ -71,7 +71,7 @@ fn correctCellsFront(self: *const View, comptime inlined_loops: comptime_int, ce
         }
 
         const cell: *Cell = &self.screen.buf[idx - 1];
-        if (cell.content != .skipped) {
+        if (cell.content.kind() != .skipped) {
             cell.content = .empty;
             return;
         }
@@ -82,7 +82,7 @@ fn correctCellsFront(self: *const View, comptime inlined_loops: comptime_int, ce
     var i: usize = 1 + cell_idx.value() - inlined_loops;
     while (i > 0) : (i -= 1) {
         const cell: *Cell = &self.screen.buf[i - 1];
-        if (cell.content != .skipped) {
+        if (cell.content.kind() != .skipped) {
             cell.content = .empty;
             return;
         }
@@ -101,7 +101,7 @@ fn correctCellsEnd(self: *const View, comptime inlined_loops: comptime_int, cell
         }
 
         const cell: *Cell = &self.screen.buf[cell_idx.value() + i];
-        if (cell.content != .skipped) {
+        if (cell.content.kind() != .skipped) {
             return;
         }
 
@@ -110,7 +110,7 @@ fn correctCellsEnd(self: *const View, comptime inlined_loops: comptime_int, cell
 
     for (inlined_loops..buf_len) |i| {
         const cell: *Cell = &self.screen.buf[cell_idx.value() + i];
-        if (cell.content != .skipped) {
+        if (cell.content.kind() != .skipped) {
             return;
         }
 
@@ -372,34 +372,37 @@ pub fn write(self: *const View, row: u16, col: u16, content: []const u8, opts: W
                     }
                 }
 
-                cell_content = .{ .char = c };
+                cell_content = .cp(c);
             },
+            2...4 => {
+                const code_point_length = std.unicode.utf8ByteSequenceLength(str[0]) catch {
+                    const handle = try screen.addStr(str);
+                    cell_content = .shared(handle);
+                    break;
+                };
 
-            2...Cell.CONTENT_SHORT_STR_MAX_LENGTH => {
-                const str_width = self.strWidth(str);
-                if (opts.max_width) |max_width| {
-                    if (cur_col + str_width > max_width) {
-                        continue;
-                    }
+                var cp: u21 = undefined;
+                switch (code_point_length) {
+                    1 => cp = str[0],
+                    2 => cp = std.unicode.utf8Decode2(@as(*const [2]u8, str[0..2]).*) catch unreachable,
+                    3 => cp = std.unicode.utf8Decode3(@as(*const [3]u8, str[0..3]).*) catch unreachable,
+                    4 => cp = std.unicode.utf8Decode4(@as(*const [4]u8, str[0..4]).*) catch unreachable,
+                    else => unreachable,
                 }
 
-                cell_content = .{ .short = undefined };
-                @memcpy(cell_content.short[0..str.len], str);
-                if (str.len < Cell.CONTENT_SHORT_STR_MAX_LENGTH) {
-                    cell_content.short[str.len] = 0;
-                }
+                cell_content = .cp(cp);
             },
 
             else => {
-                const str_width = self.strWidth(str);
                 if (opts.max_width) |max_width| {
+                    const str_width = self.strWidth(str);
                     if (cur_col + str_width > max_width) {
                         continue;
                     }
                 }
 
                 const handle = try screen.addStr(str);
-                cell_content = .{ .shared = handle };
+                cell_content = .shared(handle);
             },
         }
 
@@ -469,7 +472,7 @@ pub fn projectView(self: *const View, other_view: *const View, row: u16, col: u1
         for (0..buf_len) |i| {
             var cell: Cell = other_buf[i];
 
-            switch (cell.content) {
+            switch (cell.content.kind()) {
                 .skipped => {
                     if (!seen_complete_cell) {
                         cell.content = .empty;
@@ -482,11 +485,11 @@ pub fn projectView(self: *const View, other_view: *const View, row: u16, col: u1
             self_buf[i] = cell;
         }
 
-        if (self_buf[buf_len - 1].content == .skipped) {
+        if (self_buf[buf_len - 1].content.kind() == .skipped) {
             var i = buf_len - 1;
             while (i >= 0) : (i -= 1) {
                 const cell: *Cell = &self_buf[i];
-                if (cell.content != .skipped) {
+                if (cell.content.kind() != .skipped) {
                     const width = cell.content.calcWidth(screen);
                     if (i + width > buf_len) {
                         for (i..buf_len) |j| {

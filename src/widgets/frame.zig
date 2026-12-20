@@ -1,6 +1,6 @@
 const std = @import("std");
 
-const Cell = @import("../screen/cell.zig");
+const Cell = @import("../screen/cell.zig").Cell;
 const ScreenStore = @import("../screen/screen_store.zig");
 const ScreenVec = @import("../screen/screen_vec.zig");
 const Styling = @import("../screen/styling.zig").Styling;
@@ -271,51 +271,51 @@ pub const Border = union(enum) {
     };
 
     pub const line = Border{ .single_cell = Symbols{
-        .top = .from(BoxDrawing.LightHorizontal),
-        .bottom = .from(BoxDrawing.LightHorizontal),
-        .left = .from(BoxDrawing.LightVertical),
-        .right = .from(BoxDrawing.LightVertical),
+        .top = .cp(BoxDrawing.LightHorizontal),
+        .bottom = .cp(BoxDrawing.LightHorizontal),
+        .left = .cp(BoxDrawing.LightVertical),
+        .right = .cp(BoxDrawing.LightVertical),
 
-        .top_left = .from(BoxDrawing.LightDownAndRight),
-        .top_right = .from(BoxDrawing.LightDownAndLeft),
-        .bottom_left = .from(BoxDrawing.LightUpAndRight),
-        .bottom_right = .from(BoxDrawing.LightUpAndLeft),
+        .top_left = .cp(BoxDrawing.LightDownAndRight),
+        .top_right = .cp(BoxDrawing.LightDownAndLeft),
+        .bottom_left = .cp(BoxDrawing.LightUpAndRight),
+        .bottom_right = .cp(BoxDrawing.LightUpAndLeft),
     } };
 
     pub const heavy_line = Border{ .single_cell = Symbols{
-        .top = .from(BoxDrawing.HeavyHorizontal),
-        .bottom = .from(BoxDrawing.HeavyHorizontal),
-        .left = .from(BoxDrawing.HeavyVertical),
-        .right = .from(BoxDrawing.HeavyVertical),
+        .top = .cp(BoxDrawing.HeavyHorizontal),
+        .bottom = .cp(BoxDrawing.HeavyHorizontal),
+        .left = .cp(BoxDrawing.HeavyVertical),
+        .right = .cp(BoxDrawing.HeavyVertical),
 
-        .top_left = .from(BoxDrawing.HeavyDownAndRight),
-        .top_right = .from(BoxDrawing.HeavyDownAndLeft),
-        .bottom_left = .from(BoxDrawing.HeavyUpAndRight),
-        .bottom_right = .from(BoxDrawing.HeavyUpAndLeft),
+        .top_left = .cp(BoxDrawing.HeavyDownAndRight),
+        .top_right = .cp(BoxDrawing.HeavyDownAndLeft),
+        .bottom_left = .cp(BoxDrawing.HeavyUpAndRight),
+        .bottom_right = .cp(BoxDrawing.HeavyUpAndLeft),
     } };
 
     pub const rounded = Border{ .single_cell = Symbols{
-        .top = .from(BoxDrawing.LightHorizontal),
-        .bottom = .from(BoxDrawing.LightHorizontal),
-        .left = .from(BoxDrawing.LightVertical),
-        .right = .from(BoxDrawing.LightVertical),
+        .top = .cp(BoxDrawing.LightHorizontal),
+        .bottom = .cp(BoxDrawing.LightHorizontal),
+        .left = .cp(BoxDrawing.LightVertical),
+        .right = .cp(BoxDrawing.LightVertical),
 
-        .top_left = .from(BoxDrawing.LightArcDownAndRight),
-        .top_right = .from(BoxDrawing.LightArcDownAndLeft),
-        .bottom_left = .from(BoxDrawing.LightArcUpAndRight),
-        .bottom_right = .from(BoxDrawing.LightArcUpAndLeft),
+        .top_left = .cp(BoxDrawing.LightArcDownAndRight),
+        .top_right = .cp(BoxDrawing.LightArcDownAndLeft),
+        .bottom_left = .cp(BoxDrawing.LightArcUpAndRight),
+        .bottom_right = .cp(BoxDrawing.LightArcUpAndLeft),
     } };
 
     pub const double = Border{ .single_cell = Symbols{
-        .top = .from(BoxDrawing.DoubleHorizontal),
-        .bottom = .from(BoxDrawing.DoubleHorizontal),
-        .left = .from(BoxDrawing.DoubleVertical),
-        .right = .from(BoxDrawing.DoubleVertical),
+        .top = .cp(BoxDrawing.DoubleHorizontal),
+        .bottom = .cp(BoxDrawing.DoubleHorizontal),
+        .left = .cp(BoxDrawing.DoubleVertical),
+        .right = .cp(BoxDrawing.DoubleVertical),
 
-        .top_left = .from(BoxDrawing.DoubleDownAndRight),
-        .top_right = .from(BoxDrawing.DoubleDownAndLeft),
-        .bottom_left = .from(BoxDrawing.DoubleUpAndRight),
-        .bottom_right = .from(BoxDrawing.DoubleUpAndLeft),
+        .top_left = .cp(BoxDrawing.DoubleDownAndRight),
+        .top_right = .cp(BoxDrawing.DoubleDownAndLeft),
+        .bottom_left = .cp(BoxDrawing.DoubleUpAndRight),
+        .bottom_right = .cp(BoxDrawing.DoubleUpAndLeft),
     } };
 };
 

@@ -159,28 +159,27 @@ noinline fn renderDiff(old_screen: *const Screen, new_screen: *const Screen, sto
             cur_segment_handle = cell.segment;
         }
 
-        if (cell.content == .skipped) {
+        if (cell.content.kind() == .skipped) {
             continue;
         }
 
         try ctlseqs.Cursor.moveRight(writer, jumped_cells);
         old_column = new_column + 1;
 
-        switch (cell.content) {
+        switch (cell.content.kind()) {
             .skipped,
             => unreachable,
 
             .empty => {
                 try writer.writeByte(' ');
             },
-            .char => |c| {
-                try writer.writeByte(c);
+            .cp => {
+                var buf: [4]u8 = undefined;
+                const lenght = std.unicode.utf8Encode(cell.content.getCP(), &buf) catch unreachable;
+                try writer.writeAll(buf[0..lenght]);
             },
-            .short => {
-                try writer.writeAll(cell.content.readShort());
-            },
-            .shared => |handle| {
-                const str = store.getStr(handle).*;
+            .shared => {
+                const str = store.getStr(cell.content.getShared()).*;
                 try writer.writeAll(str);
             },
         }
@@ -192,100 +191,6 @@ noinline fn renderDiff(old_screen: *const Screen, new_screen: *const Screen, sto
         try writer.writeAll(ctlseqs.Cursor.show);
     }
 }
-
-// @TODO: improve rendering with widthmethod: .wcwidth
-// fn renderDiff(screen: *const Screen, store: *const ScreenStore, diff: *const Screen.Diff, writer: *std.Io.Writer) RenderError!void {
-//     const trace_zone = tracy.Zone.begin(.{
-//         .name = "[Renderer]: render Diff",
-//         .src = @src(),
-//     });
-//     defer trace_zone.end();
-
-//     try writer.writeAll(ctlseqs.Cursor.hide ++ ctlseqs.Cursor.home ++ zttio.Styling.reset);
-
-//     var i: usize = 0;
-//     var next_wrap: usize = diff.size.x;
-//     var jumped_cells: u16 = 0;
-//     var cur_style_handle: ScreenStore.StyleHandle = .invalid;
-//     var cur_segment_handle: ScreenStore.SegmentHandle = .invalid;
-//     var current_segment: *const Segment = undefined;
-//     while (i < diff.len()) : (i += 1) {
-//         const cell = diff.buf[i];
-//         if (i >= next_wrap) {
-//             try writer.writeByte('\n');
-//             next_wrap += diff.size.x;
-//             jumped_cells = 0;
-//         }
-
-//         switch (cell.content) {
-//             .empty => {
-//                 jumped_cells += 1;
-//                 continue;
-//             },
-//             .wide_continuation => {
-//                 continue;
-//             },
-//             else => {
-//                 if (jumped_cells > 0) {
-//                     try ctlseqs.Cursor.moveRight(writer, jumped_cells);
-//                     jumped_cells = 0;
-//                 }
-//             },
-//         }
-
-//         if (!cell.style.eql(cur_style_handle)) {
-//             if (cell.style.isInvalid()) {
-//                 try writer.writeAll(Style.reset);
-//             } else {
-//                 const style = store.getStyle(cell.style);
-//                 try style.print(writer);
-//             }
-
-//             cur_style_handle = cell.style;
-//         }
-
-//         if (!cell.segment.eql(cur_segment_handle)) {
-//             if (!cur_segment_handle.isInvalid()) {
-//                 try current_segment.end(writer);
-//             }
-
-//             if (!cell.segment.isInvalid()) {
-//                 const segment = store.getSegment(cell.segment);
-//                 try segment.begin(writer);
-//                 current_segment = segment;
-//             }
-
-//             cur_segment_handle = cell.segment;
-//         }
-
-//         switch (cell.content) {
-//             .empty,
-//             .wide_continuation,
-//             => unreachable,
-
-//             .char => |c| {
-//                 try writer.writeByte(c);
-//             },
-//             .short => {
-//                 try writer.writeAll(cell.content.readShort());
-//             },
-//             .long_local => |idx| {
-//                 const str = screen.getStr(idx);
-//                 try writer.writeAll(str);
-//             },
-//             .long_shared => |handle| {
-//                 const str = store.getStr(handle);
-//                 try writer.writeAll(str);
-//             },
-//         }
-//     }
-
-//     if (screen.cursor_visible) {
-//         try ctlseqs.Cursor.setCursorShape(writer, screen.cursor_shape);
-//         try ctlseqs.Cursor.moveTo(writer, screen.cursor_pos.x + 1, screen.cursor_pos.y + 1);
-//         try writer.writeAll(ctlseqs.Cursor.show);
-//     }
-// }
 
 fn renderScreen(screen: *const Screen, store: *const ScreenStore, writer: *std.Io.Writer) std.Io.Writer.Error!void {
     const trace_zone = tracy.Zone.begin(.{
@@ -309,7 +214,7 @@ fn renderScreen(screen: *const Screen, store: *const ScreenStore, writer: *std.I
             next_wrap += screen.size.x;
         }
 
-        if (cell.content == .skipped) {
+        if (cell.content.kind() == .skipped) {
             continue;
         }
 
@@ -347,18 +252,17 @@ fn renderScreen(screen: *const Screen, store: *const ScreenStore, writer: *std.I
             cur_segment_handle = cell.segment;
         }
 
-        switch (cell.content) {
+        switch (cell.content.kind()) {
             .empty => {
                 try writer.writeByte(' ');
             },
-            .char => |c| {
-                try writer.writeByte(c);
+            .cp => {
+                var buf: [4]u8 = undefined;
+                const lenght = std.unicode.utf8Encode(cell.content.getCP(), &buf) catch unreachable;
+                try writer.writeAll(buf[0..lenght]);
             },
-            .short => {
-                try writer.writeAll(cell.content.readShort());
-            },
-            .shared => |handle| {
-                const str = store.getStr(handle).*;
+            .shared => {
+                const str = store.getStr(cell.content.getShared()).*;
                 try writer.writeAll(str);
             },
             .skipped => unreachable,

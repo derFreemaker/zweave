@@ -12,7 +12,15 @@ pub fn build(b: *std.Build) void {
     const uucode_mod = b.dependency("uucode", .{
         .target = target,
         .optimize = optimize,
-        .fields = @as([]const []const u8, &.{ "east_asian_width", "grapheme_break", "general_category", "is_emoji_presentation", "uppercase_mapping" }),
+        .fields = @as([]const []const u8, &.{
+            // NOTE(freemaker): building with this field causes a compile issue
+            // "wcwidth_standalone",
+            "east_asian_width",
+            "grapheme_break",
+            "general_category",
+            "is_emoji_presentation",
+            "uppercase_mapping",
+        }),
     }).module("uucode");
 
     const tracy = b.dependency("tracy", .{

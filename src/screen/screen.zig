@@ -7,7 +7,7 @@ pub const CursorShape = zttio.ctlseqs.Cursor.Shape;
 
 const IndexT = @import("../common/index.zig").IndexT;
 const Unicode = @import("../unicode.zig");
-const Cell = @import("cell.zig");
+const Cell = @import("cell.zig").Cell;
 const ScreenStore = @import("screen_store.zig");
 const ScreenVec = @import("screen_vec.zig");
 const Segment = @import("segment.zig");

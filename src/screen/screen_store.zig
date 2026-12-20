@@ -6,13 +6,13 @@ const Styling = @import("styling.zig").Styling;
 
 const ScreenStore = @This();
 
-const StrSlotMap = SlotMap([]const u8, u32);
+const StrSlotMap = SlotMap([]const u8, u23);
 pub const StrHandle = StrSlotMap.Handle;
 
-const StylingSlotMap = SlotMap(Styling, u32);
+const StylingSlotMap = SlotMap(Styling, u24);
 pub const StylingHandle = StylingSlotMap.Handle;
 
-const SegmentSlotMap = SlotMap(Segment, u32);
+const SegmentSlotMap = SlotMap(Segment, u16);
 pub const SegmentHandle = SegmentSlotMap.Handle;
 
 allocator: std.mem.Allocator,

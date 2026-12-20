@@ -16,6 +16,8 @@ pub fn HandleStoreT(comptime ParentT: type, comptime T: type) type {
 
         const Self = @This();
 
+        const Error = std.mem.Allocator.Error;
+
         free_handles: std.ArrayList(T),
         handles: if (buildingSafe) std.ArrayList(T) else T,
 
@@ -71,7 +73,7 @@ pub fn HandleStoreT(comptime ParentT: type, comptime T: type) type {
             }
         }
 
-        pub fn create(self: *Self, allocator: std.mem.Allocator) std.mem.Allocator.Error!Handle {
+        pub fn create(self: *Self, allocator: std.mem.Allocator) Error!Handle {
             if (self.free_handles.pop()) |handle_index| {
                 return Handle{
                     .index = .from(handle_index),
@@ -80,6 +82,10 @@ pub fn HandleStoreT(comptime ParentT: type, comptime T: type) type {
             }
 
             if (comptime buildingSafe) {
+                if (self.handles.items.len >= std.math.maxInt(T)) {
+                    return Error.OutOfMemory;
+                }
+
                 const gen = try self.handles.addOne(allocator);
                 try self.free_handles.ensureTotalCapacityPrecise(allocator, self.handles.capacity);
                 gen.* = 0;
@@ -89,6 +95,10 @@ pub fn HandleStoreT(comptime ParentT: type, comptime T: type) type {
                     .generation = 0,
                 };
             } else {
+                if (self.handles == std.math.maxInt(T)) {
+                    return Error.OutOfMemory;
+                }
+
                 const idx: Handle.UnderlyingT = self.handles;
                 try self.free_handles.ensureTotalCapacityPrecise(allocator, idx);
                 self.handles +|= 1;

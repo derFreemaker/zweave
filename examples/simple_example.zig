@@ -10,7 +10,6 @@ const Block = struct {
     height: f32,
     content_handle: zweave.StrHandle,
     styling: zweave.StylingHandle = .invalid,
-    frame_parity: bool = false,
 
     pub fn element(self: *Block) zweave.Element.Interface {
         return .{ .ptr = self, .vtable = &.{
@@ -24,9 +23,6 @@ const Block = struct {
     fn computeLayout(self_ctx: zweave.Element.SelfContext, ctx: *const zweave.Element.ComputeLayoutContext) zweave.Element.ComputeLayoutError!zweave.ScreenVec {
         const self = self_ctx.get(Block);
         return ctx.viewport_size.scale(self.width, self.height);
-
-        // _ = self_ctx; // autofix
-        // return ctx.viewport_size;
     }
 
     fn draw(self_ctx: zweave.Element.SelfContext, ctx: *const zweave.Element.DrawContext) zweave.Element.DrawError!void {
@@ -40,33 +36,6 @@ const Block = struct {
         _ = try view.write(10, 2, " hi Block here! ", .{
             .styling = self.styling,
         });
-
-        //         const styling_a = zttio.Styling{
-        //             .fg = .{ .rgb8 = .{ .r = 255, .g = 0, .b = 0 } },
-        //             .bg = .{ .c8 = .black },
-        //             .thickness = .bold,
-        //             .attrs = .{ .italic = .set },
-        //             .underline = .{ .style = .single },
-        //         };
-        //         const styling_b = zttio.Styling{
-        //             .fg = .{ .rgb8 = .{ .r = 0, .g = 255, .b = 0 } },
-        //             .bg = .{ .c8 = .bright_blue },
-        //             .thickness = .dim,
-        //             .attrs = .{ .strikethrough = .set },
-        //             .underline = .{ .style = .curly },
-        //         };
-        //         var style_parity = false;
-        //
-        //         for (0..view.size.y) |y| {
-        //             for (0..view.size.x) |x| {
-        //                 const styling_handle = view.screen.addFrameStyling(if (style_parity) styling_a else styling_b) catch @panic("OOM");
-        //                 _ = view.writeCell(@intCast(y), @intCast(x), .cp(if (self.frame_parity) 'x' else 'y'), .{
-        //                     .styling = styling_handle,
-        //                 });
-        //                 style_parity = !style_parity;
-        //             }
-        //         }
-        //         self.frame_parity = !self.frame_parity;
     }
 };
 
@@ -120,7 +89,7 @@ pub fn main(init: std.process.Init) !u8 {
         .x = tty_winsize.cols,
         .y = tty_winsize.rows,
     };
-    var engine = try zweave.Engine.init(allocator, tty.writer, tty.caps.unicode_width_method, screen_size);
+    var engine = try zweave.Engine.init(allocator, tty.writer, tty.opts.caps.unicode_width_method, screen_size);
     defer engine.deinit();
 
     try tty.enableAlternativeScreen();
@@ -136,8 +105,7 @@ pub fn main(init: std.process.Init) !u8 {
     defer engine.screen_store.removeStr(str3_handle);
 
     const styling1_handle = try engine.screen_store.addStyling(zweave.Styling{
-        .fg = .{ .c8 = .default },
-        .bg = .{ .c8 = .green },
+        .bg = .normal(.green),
     });
     defer engine.screen_store.removeStyling(styling1_handle);
 
@@ -165,7 +133,7 @@ pub fn main(init: std.process.Init) !u8 {
     var screen = try zweave.Widgets.Screen.init(allocator, .{
         .store = &engine.screen_store,
         .size = .{ .x = 50, .y = 30 },
-        .width_method = tty.caps.unicode_width_method,
+        .width_method = tty.opts.caps.unicode_width_method,
     });
     defer screen.deinit(allocator);
     var screen_view_writer = screen.view.writer(&.{}, .{});
@@ -189,8 +157,6 @@ pub fn main(init: std.process.Init) !u8 {
     engine.tree.addChildren(frame_handle_2, &.{input_handle_2});
 
     engine.tree.addChildren(engine.root, &.{ screen_handle, frame_handle, block_handle, frame_handle_2 });
-
-    // engine.tree.addChildren(engine.root, &.{block_handle});
 
     while (true) {
         var event = try tty.nextEvent();

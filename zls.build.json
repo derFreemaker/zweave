@@ -2,6 +2,12 @@
   "build_options": [
     {
       "name": "tracy"
+    },
+    {
+      "name": "simple_example"
+    },
+    {
+      "name": "worst_case"
     }
   ]
 }

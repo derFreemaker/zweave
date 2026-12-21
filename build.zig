@@ -4,6 +4,9 @@ pub fn build(b: *std.Build) void {
     const target = b.standardTargetOptions(.{});
     const optimize = b.standardOptimizeOption(.{});
 
+    const build_simple_example = b.option(bool, "simple", "builds simple example") orelse true;
+    const build_worst_case = b.option(bool, "worst_case", "builds worst_case usage") orelse true;
+
     const zttio_mod = b.dependency("zttio", .{
         .target = target,
         .optimize = optimize,
@@ -55,29 +58,49 @@ pub fn build(b: *std.Build) void {
     const test_step = b.step("test", "Run tests");
     test_step.dependOn(&b.addRunArtifact(zweave_mod_tests).step);
 
-    const example_mod = b.createModule(.{
-        .target = target,
-        .optimize = optimize,
+    if (build_simple_example) {
+        const simple_example_mod = b.createModule(.{
+            .target = target,
+            .optimize = optimize,
 
-        .root_source_file = b.path("example.zig"),
-        .imports = &.{
-            .{ .name = "tracy", .module = tracy_mod },
+            .root_source_file = b.path("examples/simple_example.zig"),
+            .imports = &.{
+                .{ .name = "tracy", .module = tracy_mod },
 
-            .{ .name = "zttio", .module = zttio_mod },
-            .{ .name = "zweave", .module = zweave_mod },
-        },
-    });
+                .{ .name = "zttio", .module = zttio_mod },
+                .{ .name = "zweave", .module = zweave_mod },
+            },
+        });
 
-    const example = b.addExecutable(.{
-        .name = "example",
-        .root_module = example_mod,
-    });
-    b.installArtifact(example);
-    // const example_asm = b.addInstallBinFile(example.getEmittedAsm(), "example_asm.s");
-    // b.getInstallStep().dependOn(&example_asm.step);
+        const simple_example = b.addExecutable(.{
+            .name = "simple_example",
+            .root_module = simple_example_mod,
+        });
+        b.installArtifact(simple_example);
+        // const simple_example_asm = b.addInstallBinFile(simple_example.getEmittedAsm(), "simple_example_asm.s");
+        // b.getInstallStep().dependOn(&simple_example_asm.step);
+    }
 
-    const example_run = b.step("run-example", "run example");
-    const example_cmd = b.addRunArtifact(example);
-    example_run.dependOn(&example_cmd.step);
-    example_cmd.step.dependOn(&example.step);
+    if (build_worst_case) {
+        const worst_case_mod = b.createModule(.{
+            .target = target,
+            .optimize = optimize,
+
+            .root_source_file = b.path("examples/worst_case.zig"),
+            .imports = &.{
+                .{ .name = "tracy", .module = tracy_mod },
+
+                .{ .name = "zttio", .module = zttio_mod },
+                .{ .name = "zweave", .module = zweave_mod },
+            },
+        });
+
+        const worst_case = b.addExecutable(.{
+            .name = "worst_case",
+            .root_module = worst_case_mod,
+        });
+        b.installArtifact(worst_case);
+        // const worst_case_asm = b.addInstallBinFile(worst_case.getEmittedAsm(), "worst_case_asm.s");
+        // b.getInstallStep().dependOn(&worst_case_asm.step);
+    }
 }

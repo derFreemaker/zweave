@@ -82,8 +82,8 @@ pub fn init(allocator: std.mem.Allocator, writer: *std.Io.Writer, width_method: 
     ptr.show_stats = false;
     ptr.show_debug_tree = false;
     ptr.debug_styling = try ptr.screen_store.addStyling(Styling{
-        .bg = .{ .c8 = .black },
-        .fg = .{ .c8 = .bright_green },
+        .bg = .normal(.black),
+        .fg = .normal(.bright_green),
     });
     errdefer ptr.screen_store.removeStyling(ptr.debug_styling);
 

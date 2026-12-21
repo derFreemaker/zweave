@@ -105,7 +105,7 @@ noinline fn renderDiff(old_screen: *const Screen, new_screen: *const Screen, sto
     });
     defer trace_zone.end();
 
-    try writer.writeAll(ctlseqs.Cursor.hide ++ ctlseqs.Cursor.home ++ zttio.Styling.reset);
+    try writer.writeAll(ctlseqs.Cursor.hide ++ ctlseqs.Cursor.home ++ ctlseqs.Styling.reset);
 
     var next_wrap: usize = new_screen.size.x;
     var old_column: usize = 0;

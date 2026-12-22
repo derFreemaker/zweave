@@ -159,7 +159,7 @@ pub fn main(init: std.process.Init) !u8 {
     engine.tree.addChildren(engine.root, &.{ screen_handle, frame_handle, block_handle, frame_handle_2 });
 
     while (true) {
-        var event = try tty.nextEvent();
+        var event = try tty.nextEvent(init.io, .none);
         defer event.deinit(event_allocator);
 
         tracy.frameMarkStart("main");

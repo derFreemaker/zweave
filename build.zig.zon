@@ -5,8 +5,8 @@
     .minimum_zig_version = "0.17.0",
     .dependencies = .{
         .zttio = .{
-            .url = "git+https://github.com/derFreemaker/zttio?ref=dev#7a76a6b62aca7190e2885b282ac2a639843db5d1",
-            .hash = "zttio-0.5.0-e5eFcHDzCQASegOCdMsFucc40hKevEVnyn2FHxuMoDTb",
+            .url = "git+https://github.com/derFreemaker/zttio?ref=dev#6d15a642cbafb45758981a908305fff4ccf3603e",
+            .hash = "zttio-0.5.0-e5eFcBj2CQDZtDclsJ6eb8cFjM00WWuvL4LreXHeYzQO",
         },
         .uucode = .{
             .url = "git+https://github.com/jacobsandlund/uucode#1fb73433bba5d93366c57f23ff2e9d7939746500",
